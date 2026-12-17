@@ -30,6 +30,19 @@ def asset(stem,ext,data):
     k='assets/'+stem+'-'+digest(data.encode('utf8'))[:12]+'.'+ext
     put(k,data)
     return '/'+k
+# Keep the original lockup readable on both light and dark browser tabs.
+icon_links=(
+    '<link rel="icon" type="image/png" sizes="96x96" href="/aaschi-favicon.png">'
+    '<link rel="icon" type="image/png" sizes="96x96" media="(prefers-color-scheme: dark)" href="/aaschi-favicon-dark.png">'
+    '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
+)
+for name,size in [('aaschi-favicon.png',96),('aaschi-favicon-dark.png',96),('apple-touch-icon.png',180)]:
+    data=(src/name).read_bytes()
+    assert data.startswith(b'\x89PNG\r\n\x1a\n') and data[16:24]==size.to_bytes(4,'big')*2,name
+    put(name,data)
+ico=(src/'favicon.ico').read_bytes()
+assert ico[:6]==b'\x00\x00\x01\x00\x03\x00' and [ico[6+16*i] for i in range(3)]==[16,32,48]
+put('favicon.ico',ico)
 def prepare(page):
     d=html.document_fromstring(replace(text(base/(Path(page).name+'.html')),bn0,bn1).replace(raw,root+'/images/'))
     d.xpath('//meta[@name="referrer"]')[0].set('content','strict-origin-when-cross-origin')
@@ -62,7 +75,7 @@ enfile,=list((repo/'images/site').glob('aaschi-en-*.json'))
 english=asset('english','json',replace(replace(text(enfile),bn0,bn1),en0,en1))
 for f in (repo/'images').rglob('*'):
     assert not f.is_symlink()
-    if not f.is_file() or f==enfile or 'thumbs' in f.parts or f.name=='aaschi-logo.png':continue
+    if not f.is_file() or f==enfile or 'thumbs' in f.parts or f.name in ('aaschi-logo.png','aaschi-icon.svg'):continue
     assert f.suffix in ('.webp','.avif','.svg','.png','.json')
     put(f.relative_to(repo).as_posix(),f.read_bytes())
 common=text(base/'site.js')
@@ -102,13 +115,14 @@ for page,d in docs.items():
     assert len(d.xpath('//h1'))==1 and not d.xpath('//iframe|//img[not(@alt)]')
     pagehtml=html.tostring(d,encoding='unicode',doctype='<!doctype html>')
     assert 'noindex' not in pagehtml and raw not in pagehtml
-    put(page+'.html',pagehtml)
-put('404.html',text(base/'404.html').replace('alt="Aaschi"','width="250" height="212" style="height:auto" alt="Aaschi"'))
-put('index.html','<!doctype html><html lang="bn"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/home"><title>আসছি হোম ডেলিভারি</title><a href="/home">আসছি হোম ডেলিভারি</a></html>')
+    put(page+'.html',replace(pagehtml,'<link rel="icon" href="/images/site/aaschi-icon.svg">',icon_links))
+error_page=text(base/'404.html').replace('alt="Aaschi"','width="250" height="212" style="height:auto" alt="Aaschi"')
+put('404.html',replace(error_page,'</head>',icon_links+'</head>'))
+put('index.html','<!doctype html><html lang="bn"><meta charset="utf-8">'+icon_links+'<meta http-equiv="refresh" content="0;url=/home"><title>আসছি হোম ডেলিভারি</title><a href="/home">আসছি হোম ডেলিভারি</a></html>')
 put('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+root+'/sitemap.xml\n')
 put('sitemap.xml',text(repo/'sitemap.xml'))
 put('_headers',text(src/'_headers'))
-put('_redirects','/ /home 301\n')
+put('_redirects','/ /home 301\n/images/site/aaschi-icon.svg /aaschi-favicon.png 301\n')
 alltext='\n'.join(v.decode('utf8') for k,v in files.items() if k.endswith(('.html','.js','.css','.json')))
 for ref in re.findall(r'/(?:assets|images)/[\w./-]+\.(?:avif|webp|png|svg|json|js|css)',alltext):
     assert ref.lstrip('/') in files,ref
