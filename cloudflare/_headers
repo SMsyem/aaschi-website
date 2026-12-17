@@ -1,0 +1,29 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://*.googletagmanager.com https://*.facebook.com https://*.facebook.net; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net; connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://*.googletagmanager.com https://*.facebook.com https://*.facebook.net; frame-src https://www.googletagmanager.com https://www.facebook.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/site/*
+  Cache-Control: public, max-age=86400
+
+/images/menus/*
+  Cache-Control: public, max-age=86400
+
+/images/partners/*
+  Cache-Control: public, max-age=86400
+
+/images/recipes/*
+  Cache-Control: public, max-age=86400
+
+/images/products/*
+  Cache-Control: public, max-age=31536000, immutable

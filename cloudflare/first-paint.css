@@ -1,0 +1,23 @@
+/* Keep the same navigation and card geometry while the deferred scripts arrive. */
+@media (scripting:enabled) and (max-width:960px) {
+  html #as-nav:not(.as-open){display:none}
+}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+  [data-v5-carousel]:not(:has(>.as-pause))::before{content:"";display:block;height:48px}
+  [data-v5-carousel]:not([data-v6-ready]) [data-v5-track] {
+    display:grid;position:relative;isolation:isolate;grid-template-columns:100%;
+    grid-template-rows:auto;overflow:clip;gap:0;padding:0 0 29px;min-height:80px;
+    container-type:inline-size;
+  }
+  [data-v5-carousel]:not([data-v6-ready]) [data-v5-track]>.v5-cell{
+    grid-area:1/1;position:relative;left:50%;width:min(36%,460px);
+    transform-origin:50% 35%;transform:translate(-50%,2px);z-index:1
+  }
+  @container (width < 690px) {
+    [data-v5-carousel]:not([data-v6-ready]) [data-v5-track]>.v5-cell{width:76%}
+  }
+  [data-v5-carousel]:not([data-v6-ready]) [data-v5-track]>.v5-cell:first-child{z-index:100}
+  [data-v5-carousel]:not([data-v6-ready]) [data-v5-track]>.v5-cell:nth-child(2){transform:translate(calc(42.7% + min(1.8cqw,20px)),16px) scale(.895);z-index:75}
+  [data-v5-carousel]:not([data-v6-ready]) [data-v5-track]>.v5-cell:last-child{transform:translate(calc(-142.7% - min(1.8cqw,20px)),16px) scale(.895);z-index:75}
+  [data-v5-carousel]:not([data-v6-ready]) [data-v5-track]>.v5-cell:nth-child(n+3):not(:last-child){transform:translateX(400%)}
+}
