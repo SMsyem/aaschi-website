@@ -3,6 +3,7 @@ from pathlib import Path
 from lxml import html
 from hashlib import sha256
 import json, re, zipfile
+from enhance import prepare_page, titles, trim_css
 
 here=Path(__file__).resolve().parent
 src=here
@@ -55,10 +56,11 @@ def prepare(page):
         if page=='recipe':
             node.set('loading','eager')
             node.set('fetchpriority','high')
-    return d
+    return prepare_page(d,page)
 def inner(t):
     return ''.join(html.tostring(c,encoding='unicode') for c in t).strip()
 docs={p:prepare(p) for p in paths}
+used_markup=''.join(html.tostring(d,encoding='unicode') for d in docs.values())
 panels={}
 for page,d in docs.items():
     for node in d.xpath('//template[@data-as-inactive]'):
@@ -72,7 +74,9 @@ for page,d in docs.items():
         node.set('data-as-inactive','')
 assert len(panels)==8
 enfile,=list((repo/'images/site').glob('aaschi-en-*.json'))
-english=asset('english','json',replace(replace(text(enfile),bn0,bn1),en0,en1))
+dictionary=json.loads(replace(replace(text(enfile),bn0,bn1),en0,en1))
+dictionary.update({'তালিকা দেখুন':'View list','মেনু দেখুন':'View menu'})
+english=asset('english','json',js(dictionary))
 for f in (repo/'images').rglob('*'):
     assert not f.is_symlink()
     if not f.is_file() or f==enfile or 'thumbs' in f.parts or f.name in ('aaschi-logo.png','aaschi-icon.svg'):continue
@@ -82,6 +86,13 @@ common=text(base/'site.js')
 common=replace(common,text(src/'preview-events.js').strip(),text(src/'analytics.js').strip())
 common=common[:common.rindex('(()=>{if("function"!=typeof window.fbq')].rstrip()
 common=replace(common,raw,root+'/images/')
+for key,(bn,en) in titles.items():
+    # SEO metadata must also survive a language or client-side page change.
+    pattern=r'(\["'+re.escape(key)+r'","(?:WebPage|ContactPage)",)"[^"]*"(,"[^"]*",)"[^"]*"'
+    common,count=re.subn(pattern,lambda m:m[1]+js(bn)+m[2]+js(en),common)
+    assert count==1,key
+common=replace(common,"token==='about' && menu.contains(a)", "token==='portfolio/menu-directory' && menu.contains(a)")
+common=replace(common,"  function prefill(route) {",text(src/'navigation.js')+'\n  function prefill(route) {')
 common=replace(common,'/images/site/'+enfile.name,english)
 common=replace(common,'r.href=i.href.replace','r.draftURL=i.href.replace')
 common=replace(common,'o(),t.reportValidity()||e.preventDefault()','e.preventDefault();o();if(t.reportValidity())window.open(r.draftURL,"_blank","noopener,noreferrer")')
@@ -92,11 +103,13 @@ common=replace(common,'  show(start,Boolean(start.section));','  if(start.page!=
 common=replace(common,'    prefill(route);','    prefill(route);\n    breadcrumb(route);')
 common=replace(common,'  function show(route,scroll=true) {',text(src/'breadcrumb.js')+'\n  function show(route,scroll=true) {')
 assert 'aaschi:preview-event' not in common and common.count("track('PageView')")==1
-css=replace(text(base/'site.css'),'html.as-has-js .as-layout .as-local,html:not(.as-has-js) .as-layout a[data-as-route],html:not(.as-has-js) .as-skip{display:none!important}', 'html .as-layout .as-local{display:none!important}')+'\n'+text(src/'first-paint.css')
+css=replace(text(base/'site.css'),'html.as-has-js .as-layout .as-local,html:not(.as-has-js) .as-layout a[data-as-route],html:not(.as-has-js) .as-skip{display:none!important}', 'html .as-layout .as-local{display:none!important}')+'\n'+text(src/'first-paint.css')+'\n'+text(src/'interaction.css')
+catalog={stem:text(base/(stem+'.js')) for stem in ('products','catalog-loader')}
+css=trim_css(css,used_markup,common+''.join(catalog.values()))
 assets={'site.js':asset('site','js',common),
         'site.css':asset('site','css',css+'\n#wa-draft{cursor:pointer;font-family:inherit}\n')}
-for stem in ('products','catalog-loader'):
-    assets[stem+'.js']=asset(stem,'js',text(base/(stem+'.js')))
+for stem,data in catalog.items():
+    assets[stem+'.js']=asset(stem,'js',data)
 for page,d in docs.items():
     for el in d.xpath('//link[starts-with(@href,"/assets/")]|//script[starts-with(@src,"/assets/")]'):
         attr='href' if el.tag=='link' else 'src'
@@ -106,6 +119,7 @@ for page,d in docs.items():
     graph=json.loads(schema.text)['@graph']
     pageurl=root+'/'+page
     assert graph[2]['url']==pageurl==d.xpath('//link[@rel="canonical"]/@href')[0]
+    if page in titles:graph[2]['name']=titles[page][0]
     if page!='home':
         trail=[('আসছি হোম ডেলিভারি','home')]
         if page=='about/policies':trail.append(('আমাদের কথা','about'))

@@ -14,16 +14,16 @@ https://:version.:project.pages.dev/*
   Cache-Control: public, max-age=31536000, immutable
 
 /images/site/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
 /images/menus/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /images/partners/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /images/recipes/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
 
 /images/products/*
   Cache-Control: public, max-age=31536000, immutable
