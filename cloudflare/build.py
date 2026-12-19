@@ -13,12 +13,6 @@ dest=here/'public'
 root='https://www.aaschi.com'
 raw='https://raw.githubusercontent.com/SMsyem/aaschi-website/main/images/'
 paths=['home','products','recipe','services','order-contact','about','about/policies']
-bn0='গুগল সাইটস, ফেসবুক ও হোয়াটসঅ্যাপ ব্যবহারে তাদের নিজস্ব গোপনীয়তা নীতিও প্রযোজ্য।'
-bn1='সাইটটি Cloudflare Pages-এ চলে। কোন পেজ কতবার দেখা হচ্ছে আর কতজন যোগাযোগের বোতাম চাপছেন, তা বুঝতে আমরা Google Analytics ও Meta Pixel ব্যবহার করি। এসব সেবা কুকি ব্যবহার করতে পারে। Cloudflare, Google, Facebook ও WhatsApp-এর নিজস্ব গোপনীয়তা নীতিও প্রযোজ্য।'
-en0='The privacy policies of Google Sites, Facebook and WhatsApp also apply when you use them.'
-en1='This site runs on Cloudflare Pages. We use Google Analytics and Meta Pixel to measure page views and clicks on contact buttons. These services may use cookies. The privacy policies of Cloudflare, Google, Facebook and WhatsApp also apply.'
-bn1+=' অনুমতি দিলে Microsoft Clarity ক্লিক, স্ক্রল ও পেজ ব্যবহারের রেকর্ড থেকে হিটম্যাপ তৈরি করে। এতে কুকি ব্যবহার হয়। ফর্মের লেখা গোপন রাখা হয়। নিচের “Clarity সেটিংস” থেকে অনুমতি বদলাতে পারবেন।'
-en1+=' With your permission, Microsoft Clarity uses cookies and records page interactions, including clicks and scrolling, for session replay and heatmaps. Form text is masked. Change your choice in Clarity settings in the footer.'
 def replace(s,a,b):
     assert s.count(a)==1,(a[:70],s.count(a))
     return s.replace(a,b)
@@ -47,9 +41,12 @@ ico=(src/'favicon.ico').read_bytes()
 assert ico[:6]==b'\x00\x00\x01\x00\x03\x00' and [ico[6+16*i] for i in range(3)]==[16,32,48]
 put('favicon.ico',ico)
 def prepare(page):
-    d=html.document_fromstring(replace(text(base/(Path(page).name+'.html')),bn0,bn1).replace(raw,root+'/images/'))
+    d=html.document_fromstring(text(base/(Path(page).name+'.html')).replace(raw,root+'/images/'))
     d.xpath('//meta[@name="referrer"]')[0].set('content','strict-origin-when-cross-origin')
     d.xpath('//meta[@name="robots"]')[0].set('content','index, follow, max-image-preview:large')
+    # Remove only the obsolete final paragraph of the order privacy clause.
+    paragraph,=d.xpath('//article[@id="privacy"]/p[starts-with(., "আপনার পাঠানো মেসেজ সংশ্লিষ্ট চ্যাটে থাকে।")]')
+    paragraph.getparent().remove(paragraph)
     # Also covers inactive views before they are serialized for client-side navigation.
     for node in d.xpath('//form | //textarea | //input[not(@type="radio")] | //*[@id="cf-search" or @id="no-results"]'):
         node.set('data-clarity-mask','true')
@@ -79,7 +76,9 @@ for page,d in docs.items():
         node.set('data-as-inactive','')
 assert len(panels)==8
 enfile,=list((repo/'images/site').glob('aaschi-en-*.json'))
-dictionary=json.loads(replace(replace(text(enfile),bn0,bn1),en0,en1))
+dictionary=json.loads(text(enfile))
+old_notice,=[k for k in dictionary if k.startswith('আপনার পাঠানো মেসেজ সংশ্লিষ্ট চ্যাটে থাকে।')]
+del dictionary[old_notice]
 dictionary.update({'তালিকা দেখুন':'View list','মেনু দেখুন':'View menu'})
 english=asset('english','json',js(dictionary))
 for f in (repo/'images').rglob('*'):

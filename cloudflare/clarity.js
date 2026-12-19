@@ -1,4 +1,4 @@
-// Microsoft Clarity for the production site. This choice controls Clarity alone.
+// Microsoft Clarity for the production site. No popup. Only an affirmative choice enables analytics cookies.
 ;(() => {
   'use strict';
   if (location.origin !== 'https://www.aaschi.com' || window !== window.top) return;
@@ -22,12 +22,12 @@
     ['services','Services'],['about','About'],['order','Order'],['policies','Policies']
   ]);
   const emit = (name) => {
-    if (started && allowed) window.clarity?.('event',name);
+    if (started && allowed !== false) window.clarity?.('event',name);
   };
   function visit() {
     const app = document.getElementById('as-app');
     const page = pageNames.get(app?.dataset.activePage);
-    if (!page || !started || !allowed) return;
+    if (!page || !started || allowed === false) return;
     const section = app.dataset.currentSection || '';
     if (current === page + '/' + section) return;
     current = page + '/' + section;
@@ -37,15 +37,23 @@
     if (page === 'Recipe' && section) emit('OpenRecipe');
   }
   function start() {
-    if (!allowed || started || optedOut || window.clarity) return;
+    if (allowed === false || started || optedOut || window.clarity) return;
     // Do not initialize on landing URLs that can contain free text.
     if ([...new URLSearchParams(location.search).keys()].some(k =>
       !/^(utm_(source|medium|campaign|term|content|id)|gclid|fbclid|msclkid)$/i.test(k))) return;
     if (location.hash && !/^#page-[a-z-]+(\/[a-z0-9-]+)?$/i.test(location.hash)) return;
     started = true;
-    const queue = window.clarity = function(){ (queue.q ||= []).push(arguments); };
-    queue('consentv2',{analytics_Storage:'granted',ad_Storage:'denied'});
+    const queue = window.clarity = function(){
+      // Start the SDK without implicit cookies even when the project tag defaults to tracking.
+      // Only consentv2 may enable analytics storage. Do not import advertising identifiers.
+      if (arguments[0] === 'start' && arguments[1]?.projectId === 'zvej19te0k') {
+        arguments[1] = {...arguments[1],track:false,cookies:[],content:false};
+      }
+      (queue.q ||= []).push(arguments);
+    };
+    queue('consentv2',{analytics_Storage:allowed === true ? 'granted' : 'denied',ad_Storage:'denied'});
     const tag = document.createElement('script');
+    tag.crossOrigin = 'anonymous';
     tag.src = 'https://www.clarity.ms/tag/zvej19te0k';
     tag.async = true;
     tag.referrerPolicy = 'no-referrer';
@@ -55,7 +63,7 @@
   document.addEventListener('aaschi:navigate', () => { start(); visit(); });
   // Fixed event names only. Never pass raw URLs, search terms, draft text or form fields.
   document.addEventListener('click', e => {
-    if (!started || !allowed) return;
+    if (!started || allowed === false) return;
     const button = e.target.closest?.('button,a');
     if (!button) return;
     if (button.id === 'wa-draft') {
@@ -68,78 +76,88 @@
     else if (button.hostname === 'm.me') emit('MessengerClick');
   },true);
 
-  const settings = document.createElement('button');
-  settings.type = 'button';
-  settings.id = 'as-clarity-settings';
-  settings.style.cssText = 'background:none;color:inherit;font:inherit;border:0;padding:8px;text-decoration:underline;cursor:pointer';
-  footer.append(settings);
-  const box = document.createElement('section');
-  box.setAttribute('aria-labelledby','as-clarity-label');
-  box.id = 'as-clarity-choice';
-  box.style.cssText = 'position:fixed;z-index:2147483000;bottom:max(12px,env(safe-area-inset-bottom));left:12px;width:min(420px,calc(100vw - 24px));max-height:72dvh;overflow:auto;background:white;color:#171717;border:1px solid #ccc;border-top:3px solid #bb101e;box-shadow:0 6px 30px #0002;border-radius:12px;padding:15px;box-sizing:border-box;font:16px/1.45 system-ui,sans-serif;text-align:left';
-  const label = document.createElement('strong');
-  label.id='as-clarity-label';
-  const copy = document.createElement('p');
-  copy.style.cssText='font:inherit;color:inherit;margin:5px 0 12px';
-  const more = document.createElement('a');
-  more.href='https://privacy.microsoft.com/privacystatement';
-  more.target='_blank'; more.rel='noopener noreferrer';
-  more.style.cssText='color:#a60917;text-decoration:underline';
+  // Keep the notice and controls in the footer, closed until the visitor opens them.
+  const panel = document.createElement('details');
+  panel.id = 'as-clarity-settings';
+  panel.style.cssText = 'max-width:100%;white-space:normal;text-align:start';
+  const summary = document.createElement('summary');
+  summary.style.cssText = 'cursor:pointer;text-decoration:underline;padding:8px';
+  const body = document.createElement('div');
+  body.style.cssText = 'max-width:38rem;padding:12px;line-height:1.6;font-size:15px;background:#fff;color:#171717;border-radius:8px';
+  const note = document.createElement('span');
+  const link = document.createElement('a');
+  link.href = 'https://privacy.microsoft.com/en-us/privacystatement';
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.style.cssText = 'color:#a60917;text-decoration:underline';
+  const status = document.createElement('p');
+  status.setAttribute('role','status');
+  status.style.cssText = 'color:inherit;margin:10px 0;font:inherit';
   const actions = document.createElement('div');
-  actions.style.cssText='display:flex;gap:10px';
+  actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
   const buttons = [false,true].map(value => {
     const btn = document.createElement('button');
     btn.type='button';
-    btn.style.cssText='flex:1;background:#fff;color:#a60917;cursor:pointer;border:1px solid #b30d1b;border-radius:8px;min-height:44px;font:600 15px/1.3 system-ui,sans-serif';
+    btn.style.cssText='background:white;color:#a60917;border:1px solid;border-radius:6px;padding:8px;cursor:pointer;min-height:42px;font:inherit';
     btn.onclick = () => {
-      allowed = value;
-      try {localStorage.setItem(key,JSON.stringify({allowed,until:Date.now()+lifetime}));} catch {}
-      box.hidden = true;
-      if (value) start();
-      else if (started) revoke();
+      if (optedOut) return;
+      try {localStorage.setItem(key,JSON.stringify({allowed:value,until:Date.now()+lifetime}));} catch {}
+      apply(value);
     };
     actions.append(btn);
     return btn;
   });
-  function revoke(){
-    allowed = false;
-    window.clarity?.('consentv2',{analytics_Storage:'denied',ad_Storage:'denied'});
-    window.clarity?.('stop');
+  function clearCookies(){
     for (const name of ['_clck','_clsk']) {
       for (const suffix of ['', '; Domain=aaschi.com','; Domain=www.aaschi.com'])
         document.cookie = name+'=; Max-Age=0; Path=/; Secure; SameSite=Lax'+suffix;
     }
-    location.reload();
+  }
+  function apply(value) {
+    const before = allowed;
+    allowed = value;
+    translate();
+    if (before === value) return;
+    if (started && value !== true) {
+      window.clarity?.('consentv2',{analytics_Storage:'denied',ad_Storage:'denied'});
+      window.clarity?.('stop');
+      clearCookies();
+      location.reload();
+    } else if (started) {
+      window.clarity('consentv2',{analytics_Storage:'granted',ad_Storage:'denied'});
+    } else start();
   }
   function translate(){
     const en = document.documentElement.lang === 'en';
-    settings.textContent = en ? 'Clarity settings' : 'Clarity সেটিংস';
-    label.textContent = en ? 'Allow Microsoft Clarity?' : 'Microsoft Clarity চালু করবেন?';
-    copy.textContent = en
-      ? 'To improve this site, Clarity uses cookies and records clicks, scrolling and page interactions for heatmaps and replay. Form text is masked. You can change this in the footer. '
-      : 'সাইট উন্নত করতে Clarity কুকি ব্যবহার করে ক্লিক, স্ক্রল ও পেজ ব্যবহারের রেকর্ড রাখে। এগুলো দিয়ে হিটম্যাপ তৈরি হয়। ফর্মের লেখা গোপন রাখা হয়। নিচের সেটিংস থেকে সিদ্ধান্ত বদলাতে পারবেন। ';
-    more.textContent=en?'Microsoft privacy':'মাইক্রোসফটের গোপনীয়তা নীতি';
-    copy.append(more);
-    buttons[0].textContent = en?'Decline':'না, ধন্যবাদ';
-    buttons[1].textContent = en?'Allow':'অনুমতি দিন';
-    if (started) copy.append(en?' Turning off reloads this page. Save unfinished work first.':' বন্ধ করলে পেজ আবার লোড হবে। অসমাপ্ত লেখা আগে সংরক্ষণ করুন।');
+    summary.textContent = en ? 'Site data & privacy' : 'সাইটের তথ্য ও গোপনীয়তা';
+    note.textContent = en
+      ? 'Google Analytics and Meta Pixel may use cookies. Microsoft Clarity measures page activity, clicks and scrolling for heatmaps and masked replay. Microsoft may receive personal data for analytics and advertising. Clarity ad storage is disabled. '
+      : 'Google Analytics ও Meta Pixel কুকি ব্যবহার করতে পারে। হিটম্যাপ ও মাস্ক করা রিপ্লের জন্য Microsoft Clarity পেজের ব্যবহার, ক্লিক ও স্ক্রল বিশ্লেষণ করে। বিশ্লেষণ ও বিজ্ঞাপনের জন্য Microsoft ব্যক্তিগত তথ্য পেতে পারে। Clarity-র বিজ্ঞাপন কুকি বন্ধ। ';
+    link.textContent = en ? 'Microsoft Privacy Statement' : 'Microsoft-এর গোপনীয়তা নীতি';
+    actions.hidden = optedOut;
+    actions.style.display = optedOut ? 'none' : 'flex';
+    buttons[0].hidden = allowed === false;
+    buttons[1].hidden = allowed === true;
+    buttons[0].textContent = en ? 'Turn off Clarity' : 'Clarity বন্ধ করুন';
+    buttons[1].textContent = en ? 'Allow cookies for session replay' : 'সেশন রিপ্লের জন্য কুকি চালু করুন';
+    status.textContent = optedOut || allowed === false
+      ? (en ? 'Clarity is off.' : 'Clarity বন্ধ আছে।')
+      : (allowed === true
+        ? (en ? 'Clarity analytics cookies are enabled.' : 'Clarity-র বিশ্লেষণ কুকি চালু আছে।')
+        : (en ? 'Clarity runs without analytics cookies.' : 'Clarity বিশ্লেষণ কুকি ছাড়া চলে।'))
+        + (en ? ' Turning Clarity off reloads this page.' : ' Clarity বন্ধ করলে পেজ আবার লোড হবে।');
   }
-  box.append(label,copy,actions);
-  box.hidden = optedOut || allowed !== null;
-  if (optedOut) {settings.hidden=true;return;}
-  document.body.append(box);
-  settings.onclick = () => {translate();box.hidden=false;buttons[0].focus({preventScroll:true});};
+  body.append(note,link,status,actions);
+  panel.append(summary,body);
+  footer.append(panel);
   document.addEventListener('aaschi:lang',translate);
   window.addEventListener('storage',e=>{
-    if (e.key !== key && e.key !== null) return;
-    allowed=read();
-    box.hidden=allowed!==null;
-    if (started && !allowed) revoke();
-    else start();
+    if (e.key === key || e.key === null) apply(read());
   });
   window.addEventListener('pageshow',e=>{
-    if (e.persisted && started && !read()) revoke();
+    if (e.persisted) apply(read());
   });
   translate();
+  if (optedOut || allowed !== true) clearCookies();
   start();
 })();
