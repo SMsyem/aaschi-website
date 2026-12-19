@@ -17,6 +17,8 @@ bn0='গুগল সাইটস, ফেসবুক ও হোয়াটসঅ�
 bn1='সাইটটি Cloudflare Pages-এ চলে। কোন পেজ কতবার দেখা হচ্ছে আর কতজন যোগাযোগের বোতাম চাপছেন, তা বুঝতে আমরা Google Analytics ও Meta Pixel ব্যবহার করি। এসব সেবা কুকি ব্যবহার করতে পারে। Cloudflare, Google, Facebook ও WhatsApp-এর নিজস্ব গোপনীয়তা নীতিও প্রযোজ্য।'
 en0='The privacy policies of Google Sites, Facebook and WhatsApp also apply when you use them.'
 en1='This site runs on Cloudflare Pages. We use Google Analytics and Meta Pixel to measure page views and clicks on contact buttons. These services may use cookies. The privacy policies of Cloudflare, Google, Facebook and WhatsApp also apply.'
+bn1+=' অনুমতি দিলে Microsoft Clarity ক্লিক, স্ক্রল ও পেজ ব্যবহারের রেকর্ড থেকে হিটম্যাপ তৈরি করে। এতে কুকি ব্যবহার হয়। ফর্মের লেখা গোপন রাখা হয়। নিচের “Clarity সেটিংস” থেকে অনুমতি বদলাতে পারবেন।'
+en1+=' With your permission, Microsoft Clarity uses cookies and records page interactions, including clicks and scrolling, for session replay and heatmaps. Form text is masked. Change your choice in Clarity settings in the footer.'
 def replace(s,a,b):
     assert s.count(a)==1,(a[:70],s.count(a))
     return s.replace(a,b)
@@ -48,6 +50,9 @@ def prepare(page):
     d=html.document_fromstring(replace(text(base/(Path(page).name+'.html')),bn0,bn1).replace(raw,root+'/images/'))
     d.xpath('//meta[@name="referrer"]')[0].set('content','strict-origin-when-cross-origin')
     d.xpath('//meta[@name="robots"]')[0].set('content','index, follow, max-image-preview:large')
+    # Also covers inactive views before they are serialized for client-side navigation.
+    for node in d.xpath('//form | //textarea | //input[not(@type="radio")] | //*[@id="cf-search" or @id="no-results"]'):
+        node.set('data-clarity-mask','true')
     for node in d.xpath('//a[@id="wa-draft"]'):
         node.tag='button'
         for attr in ['href','target','rel']:node.attrib.pop(attr,None)
@@ -83,7 +88,7 @@ for f in (repo/'images').rglob('*'):
     assert f.suffix in ('.webp','.avif','.svg','.png','.json')
     put(f.relative_to(repo).as_posix(),f.read_bytes())
 common=text(base/'site.js')
-common=replace(common,text(src/'preview-events.js').strip(),text(src/'analytics.js').strip())
+common=replace(common,text(src/'preview-events.js').strip(),text(src/'analytics.js').strip()+'\n'+text(src/'clarity.js').strip())
 common=common[:common.rindex('(()=>{if("function"!=typeof window.fbq')].rstrip()
 common=replace(common,raw,root+'/images/')
 for key,(bn,en) in titles.items():
