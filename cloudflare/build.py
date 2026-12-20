@@ -59,23 +59,15 @@ privacy_notes = (
         'GPS is optional. Distance is calculated on your device. Your address and pin stay in this tab unless saved on this device for 30 days. Clear them in the location menu.',
     ),
     (
-        'পরিচয় না রেখে পেজ ও মেনুর দৈনিক ভিউ গুনি। নিচের গোপনীয়তা সেটিংসে বা DNT/GPC দিয়ে গণনা বন্ধ করতে পারেন।',
-        'We count daily page and menu views without visitor IDs. Turn counts off in the footer privacy settings or with DNT or GPC.',
-    ),
-    (
-        'আলাদা অনুমতি দিলে Google Analytics পেজ ও মেনু দেখা এবং Meta Pixel ও Conversions API বিজ্ঞাপনের ফল মাপে। এরা কুকি ব্যবহার করতে পারে। নিচে যেকোনো সময় পছন্দ বদলাতে পারেন। এই ব্রাউজারে পছন্দ থাকে ১৮০ দিন।',
-        'With separate permission, Google Analytics measures views and Meta Pixel and Conversions API measure ad results. They may use cookies. Change choices anytime in the footer. This browser remembers them for 180 days.',
-    ),
-    (
-        'আপনি চালু করলে Microsoft Clarity কুকি ছাড়া ক্লিক ও স্ক্রল মাপে এবং ব্যক্তিগত অংশ ঢেকে পেজ রেকর্ড করতে পারে। রিপ্লে সাধারণত ৩০ দিন, হিটম্যাপ ও চিহ্নিত রিপ্লে ৯ মাস থাকে। Microsoft বিজ্ঞাপন সেবার জন্যও ব্যক্তিগত তথ্য পেতে পারে। আমাদের ইভেন্টে GPS, ঠিকানা বা মেসেজ পাঠাই না।',
-        'If you opt in, Microsoft Clarity measures clicks and scrolling and may record masked page visits without Clarity cookies. Replays normally last 30 days, heatmaps and labeled or favorite replays 9 months. Microsoft may also receive personal data for Microsoft Advertising. Our custom events exclude GPS, addresses and messages.',
+        'পেজ ও মেনুর প্রতিদিনের মোট ভিউ গুনি। এতে ভিজিটরের পরিচয় রাখি না। ব্রাউজারে DNT বা GPC চালু থাকলে ভিউ গোনা হয় না।',
+        'We count daily views of pages and menus without storing visitor IDs. We skip counts when your browser sends DNT or GPC.',
     ),
 )
 retired_copy=set()
 
 def prepare(page):
     d=html.document_fromstring(text(base/(Path(page).name+'.html')).replace(raw,root+'/images/'))
-    d.xpath('//meta[@name="referrer"]')[0].set('content','strict-origin-when-cross-origin')
+    d.xpath('//meta[@name="referrer"]')[0].set('content','no-referrer')
     d.xpath('//meta[@name="robots"]')[0].set('content','index, follow, max-image-preview:large')
     # Keep the existing explanation of which details the shop and rider receive.
     clause=d.get_element_by_id('privacy')
@@ -94,13 +86,6 @@ def prepare(page):
         paragraph=html.Element('p')
         paragraph.text=bn
         clause.append(paragraph)
-    link=html.Element('a',href='https://privacy.microsoft.com/en-us/privacystatement',target='_blank',rel='noopener noreferrer')
-    link.text='Microsoft-এর গোপনীয়তা নীতি'
-    link.set('style','display:inline-block;margin-inline-start:.35em;text-decoration:underline')
-    paragraph.append(link)
-    # Also covers inactive views before they are serialized for client-side navigation.
-    for node in d.xpath('//form | //textarea | //input[not(@type="radio")] | //*[@id="cf-search" or @id="no-results"]'):
-        node.set('data-clarity-mask','true')
     for node in d.xpath('//a[@id="wa-draft"]'):
         node.tag='button'
         for attr in ['href','target','rel']:node.attrib.pop(attr,None)
@@ -131,7 +116,6 @@ dictionary=json.loads(text(enfile))
 for old_notice in retired_copy:
     del dictionary[old_notice]
 dictionary.update((order_intro,order_hint,review_label,draft_notice,*privacy_notes))
-dictionary['Microsoft-এর গোপনীয়তা নীতি']='Microsoft Privacy Statement'
 dictionary.update({'তালিকা দেখুন':'View list','মেনু দেখুন':'View menu'})
 english=asset('english','json',js(dictionary))
 for f in (repo/'images').rglob('*'):
@@ -139,8 +123,18 @@ for f in (repo/'images').rglob('*'):
     if not f.is_file() or f==enfile or 'thumbs' in f.parts or f.name in ('aaschi-logo.png','aaschi-icon.svg'):continue
     assert f.suffix in ('.webp','.avif','.svg','.png','.json')
     put(f.relative_to(repo).as_posix(),f.read_bytes())
+# Allow only the same fixed, public view names in the browser and D1 worker.
+def route_codes(doc):
+    tokens=doc.xpath('//input[@class="as-route-input"]/@value')
+    codes=sorted(re.sub(r'[/-]', '_', token) for token in tokens)
+    assert len(codes)==len(set(codes))==40
+    assert all(re.fullmatch(r'[a-z]+(?:_[a-z]+)*', code) for code in codes)
+    return codes
+codes=route_codes(docs['home'])
+assert all(route_codes(doc)==codes for doc in docs.values())
 common=text(base/'site.js')
-common=replace(common,text(src/'preview-events.js').strip(),text(src/'analytics.js').strip()+'\n'+text(src/'clarity.js').strip())
+counter=replace(text(src/'analytics.js'),'__ROUTE_CODES__',js(codes))
+common=replace(common,text(src/'preview-events.js').strip(),counter.strip())
 common=common[:common.rindex('(()=>{if("function"!=typeof window.fbq')].rstrip()
 common=replace(common,raw,root+'/images/')
 for key,(bn,en) in titles.items():
@@ -159,7 +153,7 @@ common=replace(common,'    if(active.token!==route.token||active.query!==route.q
 common=replace(common,'  show(start,Boolean(start.section));','  if(start.page!==app.dataset.entry && !views.get(start.page).querySelector("template")?.content.firstElementChild){\n    show(state(app.dataset.entry),false);\n    openRoute(start,false,Boolean(start.section));\n  }else show(start,Boolean(start.section));')
 common=replace(common,'    prefill(route);','    prefill(route);\n    breadcrumb(route);')
 common=replace(common,'  function show(route,scroll=true) {',text(src/'breadcrumb.js')+'\n  function show(route,scroll=true) {')
-assert 'aaschi:preview-event' not in common and common.count("track('PageView')")==1
+assert 'aaschi:preview-event' not in common and common.count("fetch('/_counts'")==1
 css=replace(text(base/'site.css'),'html.as-has-js .as-layout .as-local,html:not(.as-has-js) .as-layout a[data-as-route],html:not(.as-has-js) .as-skip{display:none!important}', 'html .as-layout .as-local{display:none!important}')+'\n'+text(src/'first-paint.css')+'\n'+text(src/'interaction.css')
 catalog={stem:text(base/(stem+'.js')) for stem in ('products','catalog-loader')}
 css=trim_css(css,used_markup,common+''.join(catalog.values()))
@@ -196,15 +190,6 @@ put('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+root+'/sitemap.xml\n')
 put('sitemap.xml',text(repo/'sitemap.xml'))
 put('_headers',text(src/'_headers'))
 put('_redirects','/ /home 301\n/images/site/aaschi-icon.svg /aaschi-favicon.png 301\n')
-# The router accepts only these published tokens. Match analytics.js toCode().
-def route_codes(doc):
-    tokens=doc.xpath('//input[@class="as-route-input"]/@value')
-    codes=sorted(re.sub(r'[/-]', '_', token) for token in tokens)
-    assert len(codes)==len(set(codes))==40
-    assert all(re.fullmatch(r'[a-z]+(?:_[a-z]+)*', code) for code in codes)
-    return codes
-codes=route_codes(docs['home'])
-assert all(route_codes(doc)==codes for doc in docs.values())
 put('_worker.js',replace(text(src/'counts-worker.js'),'__ROUTE_CODES__',js(codes)))
 put('_routes.json',js({'version':1,'include':['/_counts'],'exclude':[]}))
 alltext='\n'.join(v.decode('utf8') for k,v in files.items() if k.endswith(('.html','.js','.css','.json')))
@@ -216,6 +201,9 @@ assert all('images/'+i[4] in files for r in rows for i in r)
 assert {root+'/'+p for p in paths} == set(re.findall(r'<loc>([^<]+)</loc>', files['sitemap.xml'].decode()))
 assert len(files)<=20000
 assert not re.search('aaschi:preview-event|raw.githubusercontent.com|aaschi-web-preview',alltext)
+# Fail closed if a retired collector is added back to the output.
+assert not re.search(r'(?i)googletagmanager[.]com|google-analytics[.]com|doubleclick[.]net|clarity[.]ms|connect[.]facebook[.]net|facebook[.]com/tr[/?]|static[.]cloudflareinsights[.]com|GTM-PRD8LFM4|G-VTYZD6HGEP|1155788390519926|zvej19te0k|window[.](?:fbq|gtag|clarity)|as-clarity-settings|sendBeacon', alltext)
+assert "script-src 'self';" in text(src/'_headers') and "connect-src 'self';" in text(src/'_headers')
 for k,value in files.items():
     out=dest/k
     out.parent.mkdir(parents=True,exist_ok=True)
