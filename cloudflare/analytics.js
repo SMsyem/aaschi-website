@@ -15,7 +15,27 @@
     ...'payment terms cancellation food_returns grocery_returns refunds privacy complaints'.split(' ').map(id=>'policies_'+id)]);
   const toCode=s=>s.replace(/[/-]/g,'_');
   const privacy=()=>navigator.globalPrivacyControl===true || navigator.doNotTrack==='1';
-  const cleanUrl=()=>!location.search && (!location.hash || (location.hash.startsWith('#page-') &&
+  // Vendors can read the landing URL. Permit only fixed, public campaign labels.
+  // Check the raw query so even unknown keys, click IDs or encoded text stay out.
+  const campaign={
+    utm_source:['facebook','instagram','whatsapp','messenger','google','youtube','aaschi'],
+    utm_medium:['social','organic','paid_social','cpc','referral','qr'],
+    utm_campaign:['aaschi','home','delivery','products','menu',...shops],
+    utm_content:['home','products','order','menu',...shops]
+  };
+  const publicQuery=()=>{
+    if(!location.search)return true;
+    const fields=location.search.slice(1).split('&');
+    const seen=new Set();
+    if(fields.length>4)return false;
+    for(const field of fields){
+      const [k,v]=field.split('=');
+      if(!Object.hasOwn(campaign,k)||seen.has(k)||!campaign[k].includes(v)||field!==k+'='+v)return false;
+      seen.add(k);
+    }
+    return seen.has('utm_source');
+  };
+  const cleanUrl=()=>publicQuery() && (!location.hash || (location.hash.startsWith('#page-') &&
     /^#page-[a-z-]+(?:\/[a-z-]+)?$/.test(location.hash) && codes.has(toCode(location.hash.slice(6)))));
   // Do not load third-party libraries on an entry with free text or an unknown fragment.
   const safeEntry=cleanUrl() && ['/home','/products','/services','/order-contact','/about','/about/policies','/recipe'].includes(location.pathname);
@@ -83,7 +103,8 @@
     if(replay||window.clarity)return;
     const queue=window.clarity=function(){
       if(arguments[0]==='start'&&arguments[1]?.projectId==='zvej19te0k'){
-        arguments[1]={...arguments[1],content:false};
+        // ConsentV2 alone may grant analytics. Never import UET advertising cookies.
+        arguments[1]={...arguments[1],track:false,cookies:[],content:false};
       }
       (queue.q ||= []).push(arguments);
     };
