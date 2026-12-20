@@ -1,0 +1,238 @@
+{
+  "approved": true,
+  "area": {
+    "id": "chakaria",
+    "name": [
+      "চকরিয়া",
+      "Chakaria"
+    ],
+    "maxMeters": null,
+    "include": [],
+    "exclude": []
+  },
+  "timing": {
+    "prepareMinutes": [
+      12,
+      22
+    ],
+    "kmPerHour": [
+      12,
+      18
+    ]
+  },
+  "tiers": [
+    [
+      1000,
+      40
+    ],
+    [
+      2000,
+      50
+    ],
+    [
+      3000,
+      70
+    ],
+    [
+      5000,
+      80
+    ],
+    [
+      8000,
+      120
+    ]
+  ],
+  "shops": [
+    [
+      "raj",
+      "রাজভবন",
+      "Rajbhaban",
+      21.7626659,
+      92.0758206,
+      "google"
+    ],
+    [
+      "burger",
+      "বার্গারইট",
+      "BurgerEat",
+      21.7658889,
+      92.0758916,
+      "google"
+    ],
+    [
+      "haji",
+      "হাজী বিরিয়ানি হাউস",
+      "Hazi Biriyani House",
+      21.7595533,
+      92.0768089,
+      "google"
+    ],
+    [
+      "sizzle",
+      "সিজল",
+      "Sizzle",
+      null,
+      null,
+      "temporary"
+    ],
+    [
+      "nawab",
+      "নবাববাড়ী",
+      "Nawab Bari",
+      21.7558923,
+      92.0704327,
+      "google"
+    ],
+    [
+      "kashmiri",
+      "কাশ্মিরি ডাইন",
+      "Kashmiri Dine",
+      21.7657236,
+      92.075753,
+      "google"
+    ],
+    [
+      "premium",
+      "প্রিমিয়াম বাইট",
+      "Premium Bite",
+      null,
+      null,
+      "temporary"
+    ],
+    [
+      "shampan",
+      "শাম্পান রেস্টুরেন্ট",
+      "Sampan Restaurant",
+      21.7659372,
+      92.0758511,
+      "google"
+    ],
+    [
+      "fruit",
+      "ফ্রুট ক্যাফে",
+      "Fruit Cafe",
+      null,
+      null,
+      "temporary"
+    ],
+    [
+      "banoful",
+      "বনফুল",
+      "Banoful",
+      21.7661019,
+      92.076639,
+      "google"
+    ],
+    [
+      "nasir",
+      "নাসির স্টোর",
+      "Nasir Store",
+      null,
+      null,
+      "temporary"
+    ],
+    [
+      "market",
+      "মুদি বাজার",
+      "Grocery market",
+      null,
+      null,
+      "manual"
+    ],
+    [
+      "other",
+      "অন্য দোকান",
+      "Other shop",
+      null,
+      null,
+      "manual"
+    ]
+  ],
+  "places": {
+    "raj": {
+      "address": [
+        "মেইন রোড, চকরিয়া",
+        "Main Road, Chakaria"
+      ],
+      "code": "Q37G+38",
+      "url": "https://www.google.com/maps/place/রাজ+ভবন+হোটেল+এন্ড+রেস্টুরেন্ট/data=!4m6!3m5!1s0x30ada14f8f884785:0x717ccfc4b196b966!8m2!3d21.7626659!4d92.0758206!16s%2Fg%2F1yg4ltj46",
+      "checked": "2026-12-18"
+    },
+    "burger": {
+      "address": [
+        "ওল্ড এয়ারপোর্ট রোড, চকরিয়া",
+        "Old Airport Road, Chakaria"
+      ],
+      "code": "Q38G+992",
+      "url": "https://www.google.com/maps/place/বার্গারেট+চাকারিয়া/data=!4m6!3m5!1s0x30ada1247b649527:0xa4dcb2189b6fa734!8m2!3d21.7658889!4d92.0758916!16s%2Fg%2F11mx61mj2d",
+      "checked": "2026-12-18"
+    },
+    "haji": {
+      "address": [
+        "এন১, চকরিয়া",
+        "N1, Chakaria"
+      ],
+      "code": "Q35G+RPF",
+      "url": "https://www.google.com/maps/place/হাজী+বিরিয়ানী+হাউজ/data=!4m6!3m5!1s0x30ada15aa5965259:0xd1313e4cd8856eea!8m2!3d21.7595533!4d92.0768089!16s%2Fg%2F11bzypy9nh",
+      "checked": "2026-12-18"
+    },
+    "nawab": {
+      "address": [
+        "থানা সেন্টার, চকরিয়া",
+        "Thana Center, Chakaria"
+      ],
+      "code": "Q34C+953",
+      "url": "https://www.google.com/maps/place/নবাববাড়ী+রেস্টুরেন্ট+এন্ড+রুটি+হাউজ/data=!4m6!3m5!1s0x30ada12993a7aa11:0xed9f9258a2165982!8m2!3d21.7558923!4d92.0704327!16s%2Fg%2F11m_zgmbx9",
+      "checked": "2026-12-18"
+    },
+    "kashmiri": {
+      "address": [
+        "জনতা শপিং সেন্টার, ২য় তলা",
+        "Janata Shopping Center, 2nd floor"
+      ],
+      "code": "Q38G+78",
+      "url": "https://www.google.com/maps/place/Kashmiri+Dine+%28কাশ্মীরী+ডাইন%29/data=!4m6!3m5!1s0x30ada1c690a08b6d:0x265d8ad225589e11!8m2!3d21.7657236!4d92.075753!16s%2Fg%2F11kpts2wv0",
+      "checked": "2026-12-18",
+      "temporarilyClosed": false,
+      "availability": "owner-confirmed"
+    },
+    "shampan": {
+      "address": [
+        "জনতা মার্কেট রোড, চকরিয়া",
+        "Jonota Market Road, Chakaria"
+      ],
+      "code": "Q38G+98",
+      "url": "https://www.google.com/maps/place/Sampan+Restaurant+।+সাম্পান+রেস্তোরাঁ/data=!4m6!3m5!1s0x30ada11d3252ac4f:0x4cd8f778da9c7fc2!8m2!3d21.7659372!4d92.0758511!16s%2Fg%2F11kpfmdq8z",
+      "checked": "2026-12-18"
+    },
+    "banoful": {
+      "address": [
+        "তাহের প্লাজা, এন১, চকরিয়া",
+        "Taher Plaza, N1, Chakaria"
+      ],
+      "code": "Q38G+CM",
+      "url": "https://www.google.com/maps/place/বনফুল+এন্ড+কোং/data=!4m6!3m5!1s0x30ada145fc1c7bbf:0x5f11a03aecdd3fa1!8m2!3d21.7661019!4d92.076639!16s%2Fg%2F1yfprvbm4",
+      "checked": "2026-12-18"
+    },
+    "sizzle": {
+      "landmark": "newMarket"
+    },
+    "premium": {
+      "landmark": "newMarket"
+    },
+    "fruit": {
+      "landmark": "newMarket"
+    },
+    "nasir": {
+      "landmark": "newMarket"
+    }
+  },
+  "landmarks": {
+    "newMarket": [
+      "চকরিয়া নিউ মার্কেট",
+      "Chakaria New Market",
+      21.76415,
+      92.07569
+    ]
+  }
+}

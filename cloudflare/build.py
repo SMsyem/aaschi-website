@@ -3,6 +3,7 @@ from pathlib import Path
 from lxml import html
 from hashlib import sha256
 import json, re, zipfile
+from delivery import add_delivery, delivery_assets
 from enhance import prepare_page, titles, trim_css
 
 here=Path(__file__).resolve().parent
@@ -99,7 +100,7 @@ common=replace(common,"token==='about' && menu.contains(a)", "token==='portfolio
 common=replace(common,"  function prefill(route) {",text(src/'navigation.js')+'\n  function prefill(route) {')
 common=replace(common,'/images/site/'+enfile.name,english)
 common=replace(common,'r.href=i.href.replace','r.draftURL=i.href.replace')
-common=replace(common,'o(),t.reportValidity()||e.preventDefault()','e.preventDefault();o();if(t.reportValidity())window.open(r.draftURL,"_blank","noopener,noreferrer")')
+common=replace(common,'o(),t.reportValidity()||e.preventDefault()','e.preventDefault();o();if(t.reportValidity())window.AaschiDelivery.review(r.draftURL)')
 common=replace(common,'  function show(route,scroll=true) {',text(src/'routes.js').replace('__PANELS__',js(panels))+'\n  function show(route,scroll=true) {')
 common=replace(common,"    if(active.token!==route.token || active.query!==route.query) history.pushState(null,'',href(route));\n    show(route);","    openRoute(route,true);")
 common=replace(common,'    if(active.token!==route.token||active.query!==route.query)show(route);','    if(active.token!==route.token||active.query!==route.query||app.hasAttribute("aria-busy"))openRoute(route,false);')
@@ -114,10 +115,12 @@ assets={'site.js':asset('site','js',common),
         'site.css':asset('site','css',css+'\n#wa-draft{cursor:pointer;font-family:inherit}\n')}
 for stem,data in catalog.items():
     assets[stem+'.js']=asset(stem,'js',data)
+location_assets=delivery_assets(src,asset)
 for page,d in docs.items():
     for el in d.xpath('//link[starts-with(@href,"/assets/")]|//script[starts-with(@src,"/assets/")]'):
         attr='href' if el.tag=='link' else 'src'
         el.set(attr,assets[el.get(attr).split('/')[-1]])
+    add_delivery(d,src,location_assets)
     head=d.find('head')
     schema=d.xpath('//script[@data-as-seo]')[0]
     graph=json.loads(schema.text)['@graph']
