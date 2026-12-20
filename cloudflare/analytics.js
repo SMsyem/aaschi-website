@@ -39,6 +39,16 @@
     /^#page-[a-z-]+(?:\/[a-z-]+)?$/.test(location.hash) && codes.has(toCode(location.hash.slice(6)))));
   // Do not load third-party libraries on an entry with free text or an unknown fragment.
   const safeEntry=cleanUrl() && ['/home','/products','/services','/order-contact','/about','/about/policies','/recipe'].includes(location.pathname);
+  // The SDK can read document.referrer separately from the tag request.
+  const publicReferrer=(()=>{
+    if(!document.referrer)return true;
+    try{
+      const u=new URL(document.referrer);
+      if(u.username||u.password||u.search||u.hash||u.protocol!=='https:')return false;
+      return u.pathname==='/'||(u.origin===location.origin&&
+        ['/home','/products','/services','/order-contact','/about','/about/policies','/recipe'].includes(u.pathname));
+    }catch{return false}
+  })();
   function preference(){
     try{
       const p=JSON.parse(localStorage.getItem(key));
@@ -79,8 +89,9 @@
     if(ga)return;
     const q=window.dataLayer=window.dataLayer||[];
     const gtag=window.gtag=function(){q.push(arguments)};
-    gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-    gtag('consent','update',{analytics_storage:'granted'});
+    // The Google tag is first created after an explicit Analytics choice.
+    // Avoid broadcasting a later Google storage grant to the independent Clarity SDK.
+    gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
     gtag('set','send_page_view',false);
     gtag('set',{allow_google_signals:false,allow_ad_personalization_signals:false,ads_data_redaction:true});
     q.push({'gtm.start':Date.now(),event:'gtm.js'});
@@ -100,15 +111,19 @@
     load('https://connect.facebook.net/en_US/fbevents.js');
   }
   function startReplay(){
-    if(replay||window.clarity)return;
+    if(replay||window.clarity||!publicReferrer||document.prerendering||privacy())return;
+    // A pre-existing Clarity ID could opt the SDK into persistent tracking.
+    try{if(/(?:^|;\s*)_cl(?:ck|sk)=/i.test(document.cookie||''))return}catch{return}
     const queue=window.clarity=function(){
       if(arguments[0]==='start'&&arguments[1]?.projectId==='zvej19te0k'){
-        // ConsentV2 alone may grant analytics. Never import UET advertising cookies.
-        arguments[1]={...arguments[1],track:false,cookies:[],content:false};
+        const cfg=arguments[1];
+        arguments[1]={...cfg,track:false,cookies:[],content:false,unmask:[],fraud:false,
+          mask:[...(cfg.mask||[]),'form','input','textarea','#cf-search','#no-results','#delivery-ui','#as-clarity-settings'],
+          drop:[...(cfg.drop||[]),'q','text','fbclid','gclid','msclkid','address','lat','lng','phone','email']};
       }
       (queue.q ||= []).push(arguments);
     };
-    queue('consentv2',{analytics_Storage:'granted',ad_Storage:'denied'});
+    queue('consentv2',{analytics_Storage:'denied',ad_Storage:'denied'});
     replay=true;
     load('https://www.clarity.ms/tag/zvej19te0k');
   }
@@ -140,9 +155,10 @@
     }
     if(p.ga!==true)removeCookies(/^_ga(?:_[a-z0-9]+)?$|^_gid$/i);
     if(p.meta!==true)removeCookies(/^_fb[pc]$/);
-    if(p.replay!==true)removeCookies(/^_cl(ck|sk)$/);
+    removeCookies(/^_cl(ck|sk)$/i);
+    try{sessionStorage.removeItem('_cltk')}catch{}
     if(stopping){location.reload();return}
-    if(!safeEntry||!cleanUrl()||!current)return;
+    if(!safeEntry||!cleanUrl()||!current||document.prerendering)return;
     checked=true;
     if(p.ga===true)startGA();
     if(p.meta===true)startMeta();

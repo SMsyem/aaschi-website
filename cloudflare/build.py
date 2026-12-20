@@ -55,20 +55,20 @@ draft_notice = (
 )
 privacy_notes = (
     (
-        'অনুমতি দিলে ডিভাইসের অবস্থান দিয়ে ম্যাপে পিন বসাতে পারবেন। দূরত্বের হিসাব এই ডিভাইসেই হয়। ঠিকানা ও পিন শুধু এই ট্যাবে থাকে। চাইলে এই ডিভাইসে ৩০ দিন রাখতে পারেন। লোকেশন মেনু থেকে মুছতে পারবেন।',
-        'With your permission, the map can use your device location to place a pin. Distance is calculated on your device. Your address and pin stay in this tab unless you choose to save them on this device for 30 days. You can clear them in the location menu.',
+        'GPS ঐচ্ছিক। দূরত্ব ডিভাইসেই হিসাব হয়। ঠিকানা ও পিন এই ট্যাবে থাকে। চাইলে ডিভাইসে ৩০ দিন রাখতে এবং লোকেশন মেনু থেকে মুছতে পারেন।',
+        'GPS is optional. Distance is calculated on your device. Your address and pin stay in this tab unless saved on this device for 30 days. Clear them in the location menu.',
     ),
     (
-        'আসছির দৈনিক ভিউ গণনা সাধারণত চালু থাকে। এতে শুধু দিন, পাবলিক পেজ বা মেনুর নির্দিষ্ট কোড ও মোট ভিউ রাখি। কাউকে শনাক্ত করার তথ্য রাখি না। পৃষ্ঠার নিচে গোপনীয়তা সেটিংস থেকে বা ব্রাউজারে DNT বা GPC চালু করে এই গণনা বন্ধ করতে পারেন।',
-        'Aaschi counts daily views by default. These separate totals store only the date, a fixed public page or menu code and the view count, with no visitor identifiers. Opt out in the footer privacy settings or turn on DNT or GPC in your browser.',
+        'পরিচয় না রেখে পেজ ও মেনুর দৈনিক ভিউ গুনি। নিচের গোপনীয়তা সেটিংসে বা DNT/GPC দিয়ে গণনা বন্ধ করতে পারেন।',
+        'We count daily page and menu views without visitor IDs. Turn counts off in the footer privacy settings or with DNT or GPC.',
     ),
     (
-        'পৃষ্ঠার নিচে যে তৃতীয় পক্ষের সেবার জন্য আলাদা অনুমতি দেবেন, শুধু সেটিই চালু হবে। Google Tag Manager দিয়ে Google Analytics পেজ ও মেনু দেখা মাপে। Meta Pixel ও Conversions API বিজ্ঞাপন থেকে আসা ভিজিট ও যোগাযোগ মাপে। Microsoft Clarity ক্লিক, স্ক্রল ও সংবেদনশীল তথ্য আড়াল করা সেশন রিপ্লে দেখায়। Clarity-তে বিজ্ঞাপনের কুকি বন্ধ।',
-        'Each third-party service starts only if you allow it in the footer. Google Analytics via Google Tag Manager measures page and menu views. Meta Pixel and Conversions API measure visits and contacts from ads. Microsoft Clarity shows clicks, scrolling and session replays with sensitive details masked. Clarity advertising cookies are off.',
+        'আলাদা অনুমতি দিলে Google Analytics পেজ ও মেনু দেখা এবং Meta Pixel ও Conversions API বিজ্ঞাপনের ফল মাপে। এরা কুকি ব্যবহার করতে পারে। নিচে যেকোনো সময় পছন্দ বদলাতে পারেন। এই ব্রাউজারে পছন্দ থাকে ১৮০ দিন।',
+        'With separate permission, Google Analytics measures views and Meta Pixel and Conversions API measure ad results. They may use cookies. Change choices anytime in the footer. This browser remembers them for 180 days.',
     ),
     (
-        'এই সেবাগুলো কুকি ব্যবহার করতে পারে। আমাদের তৈরি ইভেন্টে GPS অবস্থান, ঠিকানা, ফর্মের লেখা বা মেসেজ পাঠাই না। আপনার পছন্দ এই ব্রাউজারে ১৮০ দিন মনে রাখি। পৃষ্ঠার নিচে যেকোনো সময় অনুমতি ফিরিয়ে নিতে পারেন।',
-        'These services may use cookies. Our custom events exclude GPS coordinates, addresses, form entries and messages. This browser remembers your choices for 180 days. You can withdraw permission at any time in the footer.',
+        'আপনি চালু করলে Microsoft Clarity কুকি ছাড়া ক্লিক ও স্ক্রল মাপে এবং ব্যক্তিগত অংশ ঢেকে পেজ রেকর্ড করতে পারে। রিপ্লে সাধারণত ৩০ দিন, হিটম্যাপ ও চিহ্নিত রিপ্লে ৯ মাস থাকে। Microsoft বিজ্ঞাপন সেবার জন্যও ব্যক্তিগত তথ্য পেতে পারে। আমাদের ইভেন্টে GPS, ঠিকানা বা মেসেজ পাঠাই না।',
+        'If you opt in, Microsoft Clarity measures clicks and scrolling and may record masked page visits without Clarity cookies. Replays normally last 30 days, heatmaps and labeled or favorite replays 9 months. Microsoft may also receive personal data for Microsoft Advertising. Our custom events exclude GPS, addresses and messages.',
     ),
 )
 retired_copy=set()
@@ -94,6 +94,10 @@ def prepare(page):
         paragraph=html.Element('p')
         paragraph.text=bn
         clause.append(paragraph)
+    link=html.Element('a',href='https://privacy.microsoft.com/en-us/privacystatement',target='_blank',rel='noopener noreferrer')
+    link.text='Microsoft-এর গোপনীয়তা নীতি'
+    link.set('style','display:inline-block;margin-inline-start:.35em;text-decoration:underline')
+    paragraph.append(link)
     # Also covers inactive views before they are serialized for client-side navigation.
     for node in d.xpath('//form | //textarea | //input[not(@type="radio")] | //*[@id="cf-search" or @id="no-results"]'):
         node.set('data-clarity-mask','true')
@@ -127,6 +131,7 @@ dictionary=json.loads(text(enfile))
 for old_notice in retired_copy:
     del dictionary[old_notice]
 dictionary.update((order_intro,order_hint,review_label,draft_notice,*privacy_notes))
+dictionary['Microsoft-এর গোপনীয়তা নীতি']='Microsoft Privacy Statement'
 dictionary.update({'তালিকা দেখুন':'View list','মেনু দেখুন':'View menu'})
 english=asset('english','json',js(dictionary))
 for f in (repo/'images').rglob('*'):

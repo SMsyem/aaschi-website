@@ -61,16 +61,16 @@
     const pref=read();
     const n=choices.filter(k=>pref[k]===true).length;
     const paused=off()||pref.totals===false;
-    summary.textContent=tr('গোপনীয়তা','Privacy')+' · '+(paused?tr('দৈনিক গণনা বন্ধ','Daily counts off'):tr('দৈনিক ভিউ গণনা চালু','Daily view counts on'))+(n?' · '+n+'/3':'');
+    summary.textContent=tr('গোপনীয়তা সেটিংস','Privacy settings')+(pref.replay===true?tr(' · Clarity চালু',' · Clarity on'):'');
     dailyNote.textContent=tr('আমার ভিউ দৈনিক মোট হিসাব থেকে বাদ দিন। এতে শুধু দিন, পেজ বা মেনুর কোড ও সংখ্যা রাখা হয়।','Exclude my views from daily totals. Only the day, page or menu code and total are stored.');
     noCounts.checked=paused;
     noCounts.disabled=off();
-    note.textContent=tr('সাইট ব্যবহারে এগুলো জরুরি নয়। পছন্দ ১৮০ দিন এই ব্রাউজারে থাকে। টুলগুলো কুকি ও ডিভাইসের তথ্য ব্যবহার করতে পারে। বন্ধ করলে পেজ আবার লোড হবে।',
-      'These tools are optional. Your choice lasts 180 days on this browser. Tools may use cookies and device information. Switching a tool off reloads this page.');
+    note.textContent=tr('সব সেবা ঐচ্ছিক। পছন্দ ১৮০ দিন এই ব্রাউজারে থাকে। Google ও Meta কুকি ব্যবহার করতে পারে। কোনো সেবা বন্ধ করলে পেজ আবার লোড হবে।',
+      'Optional services. Choices last 180 days in this browser. Google and Meta may use cookies. Turning a service off reloads the page.');
     const labels=[
       tr('Google Analytics (GTM) দিয়ে পেজ, মেনু, খসড়া ও যোগাযোগের হিসাব।','Google Analytics via GTM for pages, menus, drafts and contact clicks.'),
       tr('Meta Pixel ও Conversions API দিয়ে বিজ্ঞাপনের ফলাফল মাপা। পেজ, মেনু ও যোগাযোগের ইভেন্ট Meta পাবে।','Meta Pixel and Conversions API for ad measurement. Meta receives page, menu and contact events.'),
-      tr('Microsoft Clarity দিয়ে ক্লিক, স্ক্রল, হিটম্যাপ ও সংবেদনশীল অংশ ঢাকা সেশন রিপ্লে।','Microsoft Clarity for clicks, scrolls, heatmaps and masked session replay.')];
+      tr('কুকি ছাড়া Microsoft Clarity-তে ক্লিক, স্ক্রল, হিটম্যাপ ও ব্যক্তিগত অংশ ঢাকা সেশন রেকর্ডিং চালু করুন।','Allow Microsoft Clarity to measure clicks and scrolling and create heatmaps and masked session replays without Clarity cookies.')];
     options.forEach(({input,text,name},i)=>{
       input.checked=pref[name]===true;
       input.disabled=off();
