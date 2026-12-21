@@ -1,5 +1,5 @@
-<div id="delivery-ui">
-<dialog id="delivery-picker" aria-labelledby="delivery-heading">
+<div id="delivery-ui" data-clarity-mask="true">
+<dialog id="delivery-picker" data-clarity-mask="true" aria-labelledby="delivery-heading">
   <header class="dl-top">
     <div><span class="dl-pilot" id="dl-region"></span><h2 id="delivery-heading" data-bn="কোথায় পৌঁছে দেব?" data-en="Where should we deliver?"></h2></div>
     <button class="dl-close" type="button" data-close="" aria-label="Close" autofocus>×</button>
@@ -23,7 +23,7 @@
       <div class="dl-search" id="dl-search-box">
         <label for="dl-query" id="dl-label"></label>
         <div class="dl-search-field"><svg class="dl-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
-         <input type="search" id="dl-query" maxlength="180" autocomplete="off" spellcheck="false" aria-controls="dl-results" aria-describedby="dl-tip">
+         <input type="search" id="dl-query" data-clarity-mask="true" maxlength="180" autocomplete="off" spellcheck="false" aria-controls="dl-results" aria-describedby="dl-tip">
         </div>
         <div id="dl-results" hidden></div>
         <small id="dl-tip" data-bn="চেনা জায়গার নাম বা GPS স্থানাঙ্ক লিখুন" data-en="Search a landmark or paste GPS coordinates"></small>
@@ -34,7 +34,7 @@
         <span id="dl-coords"></span>
       </div>
       <div id="dl-address-box"><label for="dl-address" id="dl-address-label"></label>
-        <input id="dl-address" maxlength="120" autocomplete="off" spellcheck="false" type="text">
+        <input id="dl-address" maxlength="120" autocomplete="off" data-clarity-mask="true" spellcheck="false" type="text">
         <small id="dl-manual-note" hidden data-bn="পিন ছাড়াও অর্ডার করতে পারবেন। সঠিক দূরত্ব ও চার্জ অর্ডারের সময় জেনে নিন।" data-en="You can order without a pin. Confirm distance and fees when ordering."></small>
       </div>
       <label id="dl-save"><input type="checkbox" id="dl-remember"><span data-bn="এই ডিভাইসে ৩০ দিন রাখুন" data-en="Remember on this device for 30 days"></span></label>
@@ -57,10 +57,10 @@
     <button type="button" class="dl-link" id="dl-clear" hidden data-bn="ঠিকানা মুছুন" data-en="Clear address"></button>
   </div>
 </dialog>
-<dialog id="dl-draft" aria-labelledby="dl-draft-heading">
+<dialog id="dl-draft" data-clarity-mask="true" aria-labelledby="dl-draft-heading">
   <header class="dl-top"><h2 id="dl-draft-heading" data-bn="অর্ডারের খসড়া" data-en="Order preview"></h2><button type="button" class="dl-close" data-close="" aria-label="Close">×</button></header>
   <div class="dl-draft-body">
-    <pre id="dl-body"></pre>
+    <pre id="dl-body" data-clarity-mask="true"></pre>
     <label id="dl-details-label"><input id="dl-details" type="checkbox"> <span data-bn="ঠিকানা ও ডেলিভারির হিসাব যুক্ত করুন" data-en="Include address and delivery estimate"></span></label>
     <label id="dl-include"><input id="dl-share" type="checkbox"> <span data-bn="মেসেজে বাসার ম্যাপ পিন যুক্ত করব" data-en="Include my delivery pin in this message"></span></label>
     <p data-bn="কী শেয়ার করছেন দেখে নিন। পরের ধাপে WhatsApp খুলবে। মেসেজ পাঠাবেন আপনি।" data-en="Review what you’re sharing. WhatsApp opens next. You decide when to send." ></p>

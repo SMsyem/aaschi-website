@@ -295,6 +295,7 @@
     const form=$('order-form');
     if(form&&!$('dl-order')){
       let holder=document.createElement('div');holder.id='dl-order';
+      holder.dataset.clarityMask='true';
       form.querySelector('#area').parentNode.after(holder);
       holder.innerHTML='<button type="button" data-delivery-open="" class="dl-inline" aria-haspopup="dialog"></button>';
     }
@@ -318,7 +319,7 @@
     if(target){
       let btn=target.querySelector('.dl-estimate');
       if(!btn){
-        btn=document.createElement('button');btn.type='button';btn.className='dl-inline dl-estimate';btn.setAttribute('aria-haspopup','dialog');target.append(btn);
+        btn=document.createElement('button');btn.type='button';btn.className='dl-inline dl-estimate';btn.setAttribute('aria-haspopup','dialog');btn.dataset.clarityMask='true';target.append(btn);
       }
       const use=getShop(shop)?shop:state.shop;
       btn.dataset.deliveryOpen=shop||'';
